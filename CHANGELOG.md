@@ -2,6 +2,15 @@
 
 <!-- version list -->
 
+## v0.31.9 (2026-12-02)
+
+### Build System
+
+- **deps**: Update dependency go-task/task to v3.55.0
+  ([#208](https://github.com/cbrown1234/copier-template-copier-template/pull/208),
+  [`7f984b6`](https://github.com/cbrown1234/copier-template-copier-template/commit/7f984b6049f73c43ab384ac6dc66d6fa79897b0f))
+
+
 ## v0.31.8 (2026-12-02)
 
 ### Build System

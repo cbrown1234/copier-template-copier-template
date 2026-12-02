@@ -1,6 +1,6 @@
 [project]
 name = "copier-template-copier-template"
-version = "0.31.8"
+version = "0.31.9"
 description = "Copier template for copier-template"
 readme = "README.md"
 license = "MIT"
