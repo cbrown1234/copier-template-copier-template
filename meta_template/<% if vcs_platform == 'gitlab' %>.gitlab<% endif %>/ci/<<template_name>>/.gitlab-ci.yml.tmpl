@@ -17,7 +17,7 @@ tests:
     # Looked up in the apt repo install-task.sh installs from, so Renovate only
     # proposes versions that install
     # renovate: datasource=deb depName=go-task/task packageName=task registryUrl=https://dl.cloudsmith.io/public/task/task/deb/debian?suite=any-version&components=main&binaryArch=amd64
-    TASK_VERSION: "3.54.0"
+    TASK_VERSION: "3.55.0"
     UV_CACHE_DIR: "$CI_PROJECT_DIR/.cache/uv"
     << pre_commit_home_var >>: "$CI_PROJECT_DIR/.cache/<< pre_commit_tool >>"
     UV_PYTHON: "$PYTHON_VERSION"
