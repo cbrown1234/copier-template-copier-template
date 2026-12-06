@@ -120,12 +120,11 @@ release_approval:
 # Known gap: `gh actions-lock` rewrites the template's digest-pinned refs
 # (`@<sha> # v7.0.1`) to tags (`@v7.0.1`), so lockfile projects conflict on
 # every template change to a `uses:` line.
-# To try during the beta: with the "Require actions to be pinned to a
-# full-length commit SHA" repo/org policy enabled, Renovate's docs say
-# `gh actions-lock` keeps digest refs. If that holds, lockfile projects match
-# the template, the policy belongs in the CONTRIBUTING setup steps, and the
-# `pinDigests: false` rule in renovate.jsonc.tmpl can go. If not, graduating
-# (lockfile by default) is the point to switch the template to tags.
+# The "Require actions to be pinned to a full-length commit SHA" policy
+# doesn't close the gap: the lockfile satisfies it, so `gh actions-lock` still
+# rewrites digest refs to tags (GitHub's docs, and Renovate's docs since
+# renovatebot/renovate#48546). Graduating (lockfile by default) is the point
+# to switch the template to tags.
 # To graduate: set `when` to `vcs_platform == 'github'` and pick the default.
 include_actions_lockfile:
   type: bool

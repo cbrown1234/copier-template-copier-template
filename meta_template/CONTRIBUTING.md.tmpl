@@ -86,7 +86,7 @@ git add .github/workflows/
 
 The template ships digest-pinned refs, so `copier update` conflicts on any `uses:` line the template changes. Keep the tag form, take the template's version, then rerun `gh actions-lock`.
 
-Untested: enabling the [*Require actions to be pinned to a full-length commit SHA*](https://github.blog/changelog/2025-08-15-github-actions-policy-now-supports-blocking-and-sha-pinning-actions/) policy for the repository may avoid these conflicts, as Renovate's docs say `gh actions-lock` then leaves digest refs in place.
+Enabling the [*Require actions to be pinned to a full-length commit SHA*](https://github.blog/changelog/2025-08-15-github-actions-policy-now-supports-blocking-and-sha-pinning-actions/) policy doesn't avoid these conflicts: the lockfile satisfies the policy, so `gh actions-lock` still rewrites the refs to tags.
 
 CI pins the extension with `GH_ACTIONS_LOCK_VERSION` in `verify-lockfile.yml`, which Renovate keeps up to date via the `customManagers:githubActionsVersions` preset.
 
