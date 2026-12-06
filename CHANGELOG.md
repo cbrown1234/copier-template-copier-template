@@ -2,6 +2,36 @@
 
 <!-- version list -->
 
+## v0.31.11 (2026-12-06)
+
+### Build System
+
+- Correct the SHA-pinning policy notes for the actions lockfile beta
+  ([`e1212fb`](https://github.com/cbrown1234/copier-template-copier-template/commit/e1212fb91a007e192e1edc3b83042a2579972862))
+
+- **deps**: Update astral-sh/setup-uv action to v10.4.2
+  ([`79c2e5f`](https://github.com/cbrown1234/copier-template-copier-template/commit/79c2e5f8e6d2be81128a717f0cc153193b064cc2))
+
+- **deps**: Update dependency github/gh-actions-lock to v0.5.1
+  ([`0cc445d`](https://github.com/cbrown1234/copier-template-copier-template/commit/0cc445d3dfa7c25a756fc907eb06eecef0a0ca5f))
+
+### Continuous Integration
+
+- Adopt the GitHub Actions lockfile beta in this repo
+  ([#210](https://github.com/cbrown1234/copier-template-copier-template/pull/210),
+  [`f63c62f`](https://github.com/cbrown1234/copier-template-copier-template/commit/f63c62f91fe1ef9120720c853f8cd74691b69997))
+
+- Keep digest pinning for the template's own workflows
+  ([#210](https://github.com/cbrown1234/copier-template-copier-template/pull/210),
+  [`f63c62f`](https://github.com/cbrown1234/copier-template-copier-template/commit/f63c62f91fe1ef9120720c853f8cd74691b69997))
+
+- Keep the release token out of the git config
+  ([`5a796e7`](https://github.com/cbrown1234/copier-template-copier-template/commit/5a796e7f2ea437202ae30f00c8ca6d99e3524925))
+
+- Push releases with a GitHub App token to bypass the Require PR ruleset
+  ([`9ef5f0f`](https://github.com/cbrown1234/copier-template-copier-template/commit/9ef5f0fbccaa3f2f950d0000232da4bd52d2254d))
+
+
 ## v0.31.10 (2026-12-05)
 
 ### Build System

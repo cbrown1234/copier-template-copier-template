@@ -248,7 +248,7 @@ wheels = [
 
 [[package]]
 name = "copier-template-copier-template"
-version = "0.31.10"
+version = "0.31.11"
 source = { virtual = "." }
 dependencies = [
     { name = "copier" },
