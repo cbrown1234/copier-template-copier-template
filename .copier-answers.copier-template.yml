@@ -11,6 +11,7 @@ license_type: mit
 min_python_version: '3.11'
 output_template_name: copier-template
 release_approval: false
+release_auth: github_app
 template_dir: meta_template
 template_style: jinja
 vcs_platform: github

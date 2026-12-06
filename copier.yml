@@ -108,6 +108,21 @@ release_approval:
   default: false
   when: "<< include_semantic_release and vcs_platform in ['github', 'gitlab'] >>"
 
+# GITHUB_TOKEN can't push past a ruleset or branch protection that requires
+# pull requests, and can't be a bypass actor, so the other choices give the
+# release job a token that can be.
+release_auth:
+  type: str
+  help: >-
+    Which token should the release job push with? (GITHUB_TOKEN can't push
+    to a default branch that requires pull requests)
+  choices:
+    GITHUB_TOKEN (built in, no setup): github_token
+    GitHub App installation token: github_app
+    Personal access token: pat
+  default: github_token
+  when: "<< include_semantic_release and vcs_platform == 'github' >>"
+
 # Renovate's actions.lock support is still experimental, and a new project's
 # verify workflow fails until `gh actions-lock` is run by hand (see the
 # generated CONTRIBUTING.md). Workflow templates use tag refs, as

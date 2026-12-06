@@ -32,8 +32,9 @@ jobs:
       contents: write
 
     steps:
-      # The "Require PR" ruleset on main blocks GITHUB_TOKEN pushes; the release
-      # app is a bypass actor, so Semantic Release pushes with its token instead
+      # Rules requiring pull requests on the default branch block GITHUB_TOKEN
+      # pushes; the release app is a bypass actor, so Semantic Release pushes
+      # with its token instead
       - name: Create release token
         id: app-token
         uses: actions/create-github-app-token@v3.4.0
@@ -51,7 +52,7 @@ jobs:
           # (e.g. dependency builds) could read it. PSR doesn't need it there:
           # it pushes to a URL with GH_TOKEN embedded. Passing no token isn't
           # enough, as checkout would persist GITHUB_TOKEN, which git sends
-          # instead and the ruleset blocks.
+          # instead and the rules block.
           persist-credentials: false
 
       - name: Force branch to workflow sha

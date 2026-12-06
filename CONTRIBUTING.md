@@ -37,7 +37,16 @@ task release
 
 ### CI setup
 
-The release workflow uses the built-in `GITHUB_TOKEN`. If your default branch restricts pushes via [branch protection rules](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-a-branch-protection-rule/about-branch-protection-rules), use a [Personal Access Token](https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/managing-your-personal-access-tokens) stored as a repository secret named `GH_TOKEN` instead.
+The release workflow pushes the release commit and tag with a token from a GitHub App, so the push can bypass [rules](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-rulesets/about-rulesets) that require pull requests on the default branch. Creating the GitHub release still uses `GITHUB_TOKEN`.
+
+1. [Create a GitHub App](https://docs.github.com/en/apps/creating-github-apps/registering-a-github-app/registering-a-github-app) used only for releases. Give it the repository permission **Contents: Read and write**, turn off its webhook, and only allow it to be installed on your account.
+2. Install it on this repository only.
+3. Add the app as a bypass actor on the rules that require pull requests.
+4. Under **Settings › Environments**, create a `release` environment and limit its deployment branches to the default branch. Add:
+   - a variable `RELEASE_APP_CLIENT_ID`: the app's Client ID
+   - a secret `RELEASE_APP_PRIVATE_KEY`: a private key generated in the app's settings
+
+Limiting the environment keeps the private key from workflows on other branches, which could otherwise use it to get past the rules.
 
 ## GitHub Actions lockfile
 
