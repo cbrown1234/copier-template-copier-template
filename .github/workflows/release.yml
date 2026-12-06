@@ -25,16 +25,29 @@ jobs:
     # Forks have none of the upstream tags, so a release there would start over at v0.1.0
     if: ${{ !github.event.repository.fork }}
     runs-on: ubuntu-latest
+    # Holds the release app's credentials; limit its deployment branches to main
+    environment: release
 
     permissions:
       contents: write
 
     steps:
+      # The "Require PR" ruleset on main blocks GITHUB_TOKEN pushes; the release
+      # app is a bypass actor, so Semantic Release pushes with its token instead
+      - name: Create release token
+        id: app-token
+        uses: actions/create-github-app-token@v3.4.0
+        with:
+          client-id: ${{ vars.RELEASE_APP_CLIENT_ID }}
+          private-key: ${{ secrets.RELEASE_APP_PRIVATE_KEY }}
+          permission-contents: write
+
       - name: Checkout
         uses: actions/checkout@v7.0.1
         with:
           ref: ${{ github.ref_name }}
           fetch-depth: 0
+          token: ${{ steps.app-token.outputs.token }}
 
       - name: Force branch to workflow sha
         run: git reset --hard ${{ github.sha }}
@@ -51,7 +64,7 @@ jobs:
       - name: Semantic Release
         id: release
         env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_TOKEN: ${{ steps.app-token.outputs.token }}
           GIT_COMMIT_AUTHOR: "github-actions <actions@users.noreply.github.com>"
         run: uv run --locked python-semantic-release version
 
