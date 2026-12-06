@@ -161,6 +161,18 @@
       "enabled": true,
     },
     {
+      // Undoes the template's pinDigests: false above for the template's own
+      // workflows, which ship digest-pinned; actions.lock only covers
+      // .github/workflows
+      "matchManagers": [
+        "github-actions",
+      ],
+      "matchFileNames": [
+        "meta_template/**",
+      ],
+      "pinDigests": true,
+    },
+    {
       // Template updates use build commits, which trigger a patch release (see
       // tool.semantic_release in pyproject.toml) so users get them on copier update.
       "matchFileNames": [
