@@ -47,7 +47,12 @@ jobs:
         with:
           ref: ${{ github.ref_name }}
           fetch-depth: 0
-          token: ${{ steps.app-token.outputs.token }}
+          # Keeps the release token out of the git config, where later steps
+          # (e.g. dependency builds) could read it. PSR doesn't need it there:
+          # it pushes to a URL with GH_TOKEN embedded. Passing no token isn't
+          # enough, as checkout would persist GITHUB_TOKEN, which git sends
+          # instead and the ruleset blocks.
+          persist-credentials: false
 
       - name: Force branch to workflow sha
         run: git reset --hard ${{ github.sha }}
