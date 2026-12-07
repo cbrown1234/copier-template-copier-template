@@ -23,7 +23,13 @@ jobs:
   release:
     needs: tests
     # Forks have none of the upstream tags, so a release there would start over at v0.1.0
-    if: ${{ !github.event.repository.fork }}
+    # Unlike GITHUB_TOKEN pushes, the release commit triggers this workflow, and
+    # has nothing to release. Skipped so it doesn't hold up the next release
+    # (e.g. waiting for approval). The prefix matches commit_message in
+    # pyproject.toml.
+    if: >-
+      ${{ !github.event.repository.fork
+      && !startsWith(github.event.head_commit.message, 'chore: Release version ') }}
     runs-on: ubuntu-latest
     # Holds the release app's credentials; limit its deployment branches to main
     environment: release
@@ -32,8 +38,9 @@ jobs:
       contents: write
 
     steps:
-      # The "Require PR" ruleset on main blocks GITHUB_TOKEN pushes; the release
-      # app is a bypass actor, so Semantic Release pushes with its token instead
+      # GITHUB_TOKEN can't bypass rules that block the release push (e.g.
+      # requiring pull requests); the release app can, as a bypass actor, so
+      # Semantic Release pushes with its token instead
       - name: Create release token
         id: app-token
         uses: actions/create-github-app-token@v3.4.0
@@ -51,7 +58,7 @@ jobs:
           # (e.g. dependency builds) could read it. PSR doesn't need it there:
           # it pushes to a URL with GH_TOKEN embedded. Passing no token isn't
           # enough, as checkout would persist GITHUB_TOKEN, which git sends
-          # instead and the ruleset blocks.
+          # instead and the rules block.
           persist-credentials: false
 
       - name: Force branch to workflow sha

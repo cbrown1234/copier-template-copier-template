@@ -23,10 +23,27 @@ jobs:
   release:
     needs: tests
     # Forks have none of the upstream tags, so a release there would start over at v0.1.0
+<% if release_auth == 'github_token' %>
     if: ${{ !github.event.repository.fork }}
+<% else %>
+    # Unlike GITHUB_TOKEN pushes, the release commit triggers this workflow, and
+    # has nothing to release. Skipped so it doesn't hold up the next release
+    # (e.g. waiting for approval). The prefix matches commit_message in
+    # pyproject.toml.
+    if: >-
+      ${{ !github.event.repository.fork
+      && !startsWith(github.event.head_commit.message, 'chore: Release version ') }}
+<% endif %>
     runs-on: ubuntu-latest
+<% if release_approval or release_auth != 'github_token' %>
 <% if release_approval %>
     # Waits for approval once required reviewers are set on the environment
+<% endif %>
+<% if release_auth == 'github_app' %>
+    # Holds the release app's credentials; limit its deployment branches to main
+<% elif release_auth == 'pat' %>
+    # Holds the release token; limit its deployment branches to main
+<% endif %>
     environment: release
 <% endif %>
 
@@ -34,11 +51,32 @@ jobs:
       contents: write
 
     steps:
+<% if release_auth == 'github_app' %>
+      # GITHUB_TOKEN can't bypass rules that block the release push (e.g.
+      # requiring pull requests); the release app can, as a bypass actor, so
+      # Semantic Release pushes with its token instead
+      - name: Create release token
+        id: app-token
+        uses: actions/create-github-app-token@v3.4.0
+        with:
+          client-id: ${{ vars.RELEASE_APP_CLIENT_ID }}
+          private-key: ${{ secrets.RELEASE_APP_PRIVATE_KEY }}
+          permission-contents: write
+
+<% endif %>
       - name: Checkout
         uses: actions/checkout@v7.0.1
         with:
           ref: ${{ github.ref_name }}
           fetch-depth: 0
+<% if release_auth != 'github_token' %>
+          # Keeps the release token out of the git config, where later steps
+          # (e.g. dependency builds) could read it. PSR doesn't need it there:
+          # it pushes to a URL with GH_TOKEN embedded. Passing no token isn't
+          # enough, as checkout would persist GITHUB_TOKEN, which git sends
+          # instead and the rules block.
+          persist-credentials: false
+<% endif %>
 
       - name: Force branch to workflow sha
         run: git reset --hard ${{ github.sha }}
@@ -55,7 +93,13 @@ jobs:
       - name: Semantic Release
         id: release
         env:
+<% if release_auth == 'github_app' %>
+          GH_TOKEN: ${{ steps.app-token.outputs.token }}
+<% elif release_auth == 'pat' %>
+          GH_TOKEN: ${{ secrets.RELEASE_TOKEN }}
+<% else %>
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+<% endif %>
           GIT_COMMIT_AUTHOR: "github-actions <actions@users.noreply.github.com>"
         run: uv run --locked python-semantic-release version
 
