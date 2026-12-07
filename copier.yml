@@ -108,14 +108,14 @@ release_approval:
   default: false
   when: "<< include_semantic_release and vcs_platform in ['github', 'gitlab'] >>"
 
-# GITHUB_TOKEN can't push past a ruleset or branch protection that requires
-# pull requests, and can't be a bypass actor, so the other choices give the
-# release job a token that can be.
+# GITHUB_TOKEN can't be a bypass actor on rulesets or branch protection (e.g.
+# requiring pull requests), and its pushes don't start workflows, so the other
+# choices give the release job a token that can do both.
 release_auth:
   type: str
   help: >-
-    Which token should the release job push with? (GITHUB_TOKEN can't push
-    to a default branch that requires pull requests)
+    Which token should the release job push with? (GITHUB_TOKEN can't bypass
+    rulesets or branch protection, and its pushes don't trigger workflows)
   choices:
     GITHUB_TOKEN (built in, no setup): github_token
     GitHub App installation token: github_app

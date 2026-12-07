@@ -52,9 +52,9 @@ jobs:
 
     steps:
 <% if release_auth == 'github_app' %>
-      # Rules requiring pull requests on the default branch block GITHUB_TOKEN
-      # pushes; the release app is a bypass actor, so Semantic Release pushes
-      # with its token instead
+      # GITHUB_TOKEN can't bypass rules that block the release push (e.g.
+      # requiring pull requests); the release app can, as a bypass actor, so
+      # Semantic Release pushes with its token instead
       - name: Create release token
         id: app-token
         uses: actions/create-github-app-token@v3.4.0
