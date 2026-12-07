@@ -2,6 +2,27 @@
 
 <!-- version list -->
 
+## v0.33.0 (2026-12-07)
+
+### Bug Fixes
+
+- Skip the release job on release commits pushed with an app token or PAT
+  ([#213](https://github.com/cbrown1234/copier-template-copier-template/pull/213),
+  [`ba03be5`](https://github.com/cbrown1234/copier-template-copier-template/commit/ba03be51effee13d1b516e5494e204e7490e6b3f))
+
+### Documentation
+
+- Describe release_auth by what the token does, not this repo's rule
+  ([#213](https://github.com/cbrown1234/copier-template-copier-template/pull/213),
+  [`ba03be5`](https://github.com/cbrown1234/copier-template-copier-template/commit/ba03be51effee13d1b516e5494e204e7490e6b3f))
+
+### Features
+
+- Add release_auth to push releases with a GitHub App or PAT
+  ([#213](https://github.com/cbrown1234/copier-template-copier-template/pull/213),
+  [`ba03be5`](https://github.com/cbrown1234/copier-template-copier-template/commit/ba03be51effee13d1b516e5494e204e7490e6b3f))
+
+
 ## v0.32.0 (2026-12-07)
 
 ### Features
