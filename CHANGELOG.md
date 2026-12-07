@@ -2,6 +2,14 @@
 
 <!-- version list -->
 
+## v0.32.0 (2026-12-07)
+
+### Features
+
+- Include the GitHub Actions lockfile by default
+  ([`2fbff7e`](https://github.com/cbrown1234/copier-template-copier-template/commit/2fbff7ea6106ffad9097b983d4d8cf0175f270d9))
+
+
 ## v0.31.11 (2026-12-06)
 
 ### Build System
