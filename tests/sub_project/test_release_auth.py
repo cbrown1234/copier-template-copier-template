@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import re
+import tomllib
 from pathlib import Path
 from typing import Any
 
@@ -166,3 +168,34 @@ def test_release_auth_asked_only_for_github_releases(
         (sub_project / '.copier-answers.copier-template.yml').read_text()
     )
     assert ('release_auth' in answers) == expected
+
+
+@pytest.mark.parametrize(
+    ('sub_project', 'expected'),
+    [
+        ({'vcs_platform': 'github'}, False),
+        ({'vcs_platform': 'github', 'release_auth': 'github_app'}, True),
+        ({'vcs_platform': 'github', 'release_auth': 'pat'}, True),
+        (
+            {
+                'vcs_platform': 'github',
+                'release_auth': 'pat',
+                'release_approval': True,
+            },
+            True,
+        ),
+    ],
+    indirect=['sub_project'],
+)
+def test_release_auth_skips_release_commit(sub_project: Path, expected: bool) -> None:
+    """Release commits pushed with a non-GITHUB_TOKEN token don't release again."""
+    condition = _release_job(sub_project)['if']
+    assert '!github.event.repository.fork' in condition
+
+    prefix_re = r"startsWith\(github\.event\.head_commit\.message, '([^']+)'\)"
+    match = re.search(prefix_re, condition)
+    assert (match is not None) == expected
+    if match:
+        pyproject = tomllib.loads((sub_project / 'pyproject.toml').read_text())
+        commit_message = pyproject['tool']['semantic_release']['commit_message']
+        assert commit_message.startswith(match[1])

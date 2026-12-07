@@ -23,7 +23,17 @@ jobs:
   release:
     needs: tests
     # Forks have none of the upstream tags, so a release there would start over at v0.1.0
+<% if release_auth == 'github_token' %>
     if: ${{ !github.event.repository.fork }}
+<% else %>
+    # Unlike GITHUB_TOKEN pushes, the release commit triggers this workflow, and
+    # has nothing to release. Skipped so it doesn't hold up the next release
+    # (e.g. waiting for approval). The prefix matches commit_message in
+    # pyproject.toml.
+    if: >-
+      ${{ !github.event.repository.fork
+      && !startsWith(github.event.head_commit.message, 'chore: Release version ') }}
+<% endif %>
     runs-on: ubuntu-latest
 <% if release_approval or release_auth != 'github_token' %>
 <% if release_approval %>
