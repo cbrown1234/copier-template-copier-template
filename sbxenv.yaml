@@ -6,4 +6,5 @@ kits:
   - "git+ssh://git@github.com/cbrown1234/sbx-kits.git#dir=agent-git"
   - source: "git+ssh://git@github.com/cbrown1234/sbx-kits.git#dir=clone-repo"
     args:
-      repo: "https://github.com/BrownianTech/copier-template-copier-template.git"
+      host: github.com
+      repo: "https://github.com/cbrown1234/copier-template-copier-template.git"

@@ -12,6 +12,7 @@ includes:
   template: ./taskfile/copier-template/template
   example: ./taskfile/copier-template/example
   release: ./taskfile/copier-template/release
+  sbx: ./taskfile/sbx
 
 tasks:
   default:
