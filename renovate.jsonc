@@ -111,10 +111,8 @@
     },
     {
       // actions.lock pins actions to commits, and gh actions-lock rewrites digest
-      // refs back to tags.
-      // Possibly unnecessary with the "Require actions to be pinned to a
-      // full-length commit SHA" policy enabled, under which gh actions-lock is
-      // documented to keep digest refs (untested).
+      // refs back to tags, even with the "Require actions to be pinned to a
+      // full-length commit SHA" policy enabled, as the lockfile satisfies it.
       "matchManagers": [
         "github-actions",
       ],
@@ -159,18 +157,6 @@
         "pinDigest",
       ],
       "enabled": true,
-    },
-    {
-      // Undoes the template's pinDigests: false above for the template's own
-      // workflows, which ship digest-pinned; actions.lock only covers
-      // .github/workflows
-      "matchManagers": [
-        "github-actions",
-      ],
-      "matchFileNames": [
-        "meta_template/**",
-      ],
-      "pinDigests": true,
     },
     {
       // Template updates use build commits, which trigger a patch release (see

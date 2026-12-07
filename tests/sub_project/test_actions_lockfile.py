@@ -18,8 +18,9 @@ from tests.helpers import RENOVATE_ANNOTATION_REGEX, load_renovate
     [
         ({'vcs_platform': 'github', 'include_actions_lockfile': True}, True),
         ({'vcs_platform': 'github', 'include_actions_lockfile': False}, False),
-        ({'vcs_platform': 'github'}, False),
+        ({'vcs_platform': 'github'}, True),
         ({'vcs_platform': 'gitlab'}, False),
+        ({'vcs_platform': ''}, False),
     ],
     indirect=['sub_project'],
 )
@@ -65,19 +66,42 @@ def test_actions_lock_version_renovate_managed(sub_project: Path) -> None:
 @pytest.mark.parametrize(
     ('sub_project', 'expected'),
     [
-        ({'vcs_platform': 'github', 'include_actions_lockfile': True}, True),
-        ({'vcs_platform': 'github'}, False),
+        ({'vcs_platform': 'github'}, True),
+        ({'vcs_platform': 'gitlab'}, False),
     ],
     indirect=['sub_project'],
 )
-def test_actions_lockfile_answer_recorded_only_on_opt_in(
+def test_actions_lockfile_answer_recorded_for_github(
     sub_project: Path, expected: bool
 ) -> None:
-    """Beta flag: unrecorded unless opted in, so a later rollout asks fresh."""
+    """Asked (and recorded) for GitHub projects only."""
     answers = yaml.safe_load(
         (sub_project / '.copier-answers.copier-template.yml').read_text()
     )
     assert ('include_actions_lockfile' in answers) == expected
+
+
+@pytest.mark.parametrize(
+    ('sub_project', 'expected'),
+    [
+        ({'vcs_platform': 'github'}, False),
+        ({'vcs_platform': 'github', 'include_actions_lockfile': False}, True),
+    ],
+    indirect=['sub_project'],
+)
+def test_actions_pinning_docs(sub_project: Path, expected: bool) -> None:
+    """Opting out documents the conflicts between tag and digest refs."""
+    contributing = (sub_project / 'CONTRIBUTING.md').read_text()
+    assert ('## GitHub Actions pinning' in contributing) == expected
+
+
+def test_template_workflows_use_tag_refs(template_dir: Path) -> None:
+    """Workflows ship tags, as gh actions-lock rewrites digest refs to tags."""
+    workflows = list(template_dir.glob('meta_template/*/workflows/*.tmpl'))
+    assert workflows
+    for path in workflows:
+        for ref in re.findall(r'uses: ([^\s.][^\s]*)', path.read_text()):
+            assert re.fullmatch(r'[\w.-]+/[\w.-]+@v[\d.]+', ref), (path, ref)
 
 
 @pytest.mark.parametrize('vcs_platform', ['gitlab', ''])
