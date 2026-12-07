@@ -51,11 +51,9 @@ gh actions-lock
 git add .github/workflows/
 ```
 
-`gh actions-lock` also rewrites digest-pinned refs in `uses:` to tags (e.g. `@<sha> # v7.0.1` to `@v7.0.1`), moving the commit into `actions.lock`, so commit the workflow changes along with it.
+`gh actions-lock` keeps tag refs in `uses:` and records each tag's commit in `actions.lock`. It rewrites digest-pinned refs to tags (e.g. `@<sha> # v7.0.1` to `@v7.0.1`), so commit the workflow changes along with it.
 
-The template ships digest-pinned refs, so `copier update` conflicts on any `uses:` line the template changes. Keep the tag form, take the template's version, then rerun `gh actions-lock`.
-
-Untested: enabling the [*Require actions to be pinned to a full-length commit SHA*](https://github.blog/changelog/2025-08-15-github-actions-policy-now-supports-blocking-and-sha-pinning-actions/) policy for the repository may avoid these conflicts, as Renovate's docs say `gh actions-lock` then leaves digest refs in place.
+The template ships the same tag refs, so `copier update` applies its action updates without conflicts. Rerun `gh actions-lock` after an update that changes a `uses:` line, or the `Verify lockfile` workflow fails.
 
 CI pins the extension with `GH_ACTIONS_LOCK_VERSION` in `verify-lockfile.yml`, which Renovate keeps up to date via the `customManagers:githubActionsVersions` preset.
 

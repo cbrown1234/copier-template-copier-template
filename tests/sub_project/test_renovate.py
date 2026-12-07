@@ -31,7 +31,7 @@ DOCKER_CLIENT = {'docker-ce-cli', 'docker-buildx-plugin', 'docker-compose-plugin
             {'vcs_platform': 'github'},
             'customManagers:githubActionsVersions',
             '.github/workflows/*.yml',
-            {'astral-sh/uv', 'go-task/task'},
+            {'astral-sh/uv', 'go-task/task', 'github/gh-actions-lock'},
         ),
         (
             {'vcs_platform': 'gitlab'},
