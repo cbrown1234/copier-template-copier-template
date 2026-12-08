@@ -9,11 +9,20 @@ kits:
       host: github.com
       repo: "https://github.com/cbrown1234/copier-template-copier-template.git"
 
+# Runs on the host before every `sbx env create`/`run`. The sbx daemon runs
+# secret commands from a temp dir, so it can't use the repo-relative script:
+# install a copy, namespaced per project so other codebases with a similar
+# setup don't overwrite it. Keep the path in step with secrets.github below
+# and TOKEN_HELPER in taskfile/sbx/Taskfile.yaml.
+lifecycle:
+  initialize:
+    - name: Install GitHub App token helper
+      command: >-
+        install -D -m 0755 "$SBX_ENV_DIR/scripts/github-app-token.sh"
+        "$HOME/.local/share/sbx/copier-template-copier-template/github-app-token.sh"
+
 # The sbx daemon runs this on the host to mint a GitHub App installation token
-# (valid 1 hour), caches it for `refresh`, then runs it again. It runs from a
-# temp dir, hence the installed copy: `task sbx:install-token-helper`, which
-# `task sbx:create` runs first. Keep the path in step with TOKEN_HELPER in
-# taskfile/sbx/Taskfile.yaml.
+# (valid 1 hour), caches it for `refresh`, then runs it again.
 secrets:
   github:
     command: >-

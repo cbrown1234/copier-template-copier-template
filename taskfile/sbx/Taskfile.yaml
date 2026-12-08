@@ -2,31 +2,26 @@ version: '3'
 
 vars:
   SANDBOX: copier-template-copier-template
-  # Per-project install dir, so other codebases with a similar setup (different
-  # App, permissions or script version) don't overwrite this one. Keep in step
-  # with the `secrets.github.command` path in sbxenv.yaml.
+  # Where sbxenv.yaml's lifecycle.initialize installs the token helper; keep
+  # in step with it.
   TOKEN_HELPER: '{{.HOME}}/.local/share/sbx/{{.SANDBOX}}/github-app-token.sh'
   GITHUB_APP_CLIENT_ID: Iv23li3ifsRqpjJlGvAT
 
 tasks:
-  install-token-helper:
-    desc: Install the GitHub App token script where the sbx daemon can run it (sbxenv.yaml secrets.github)
-    cmds:
-      - install -D -m 0755 scripts/github-app-token.sh '{{.TOKEN_HELPER}}'
-
   create:
-    deps: [install-token-helper]
     cmds:
       - >
         sbx env create
 
   github-auth:
     desc: Point an existing sandbox's GitHub secret at the token helper, so sbx keeps it refreshed
-    deps: [install-token-helper]
     # Same source as secrets.github in sbxenv.yaml, which only applies at
     # `sbx env create`. A plain `-t <token>` here would replace it and stop
     # the refresh.
     cmds:
+      # sbxenv.yaml's lifecycle.initialize does this on create/run; repeat it
+      # here so this works before either has run.
+      - install -D -m 0755 scripts/github-app-token.sh '{{.TOKEN_HELPER}}'
       - >-
         sbx secret set github --sandbox {{.SANDBOX}} --refresh 45m
         --command 'GITHUB_APP_CLIENT_ID={{.GITHUB_APP_CLIENT_ID}}
