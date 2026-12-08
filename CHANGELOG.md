@@ -2,6 +2,21 @@
 
 <!-- version list -->
 
+## v0.34.0 (2026-12-08)
+
+### Features
+
+- **sbx**: Let sbx refresh the GitHub App token itself
+  ([#217](https://github.com/cbrown1234/copier-template-copier-template/pull/217),
+  [`90194cd`](https://github.com/cbrown1234/copier-template-copier-template/commit/90194cd9155686fb770e3b0ac119961fef6430fe))
+
+### Refactoring
+
+- **sbx**: Install the token helper from sbxenv lifecycle
+  ([#217](https://github.com/cbrown1234/copier-template-copier-template/pull/217),
+  [`90194cd`](https://github.com/cbrown1234/copier-template-copier-template/commit/90194cd9155686fb770e3b0ac119961fef6430fe))
+
+
 ## v0.33.0 (2026-12-07)
 
 ### Bug Fixes
