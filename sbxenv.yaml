@@ -8,3 +8,16 @@ kits:
     args:
       host: github.com
       repo: "https://github.com/cbrown1234/copier-template-copier-template.git"
+
+# The sbx daemon runs this on the host to mint a GitHub App installation token
+# (valid 1 hour), caches it for `refresh`, then runs it again. It runs from a
+# temp dir, hence the installed copy: `task sbx:install-token-helper`, which
+# `task sbx:create` runs first. Keep the path in step with TOKEN_HELPER in
+# taskfile/sbx/Taskfile.yaml.
+secrets:
+  github:
+    command: >-
+      GITHUB_APP_CLIENT_ID=Iv23li3ifsRqpjJlGvAT
+      GITHUB_APP_KEY="$HOME/.config/ai-coder/github-app.pem"
+      "$HOME/.local/share/sbx/copier-template-copier-template/github-app-token.sh"
+    refresh: 45m

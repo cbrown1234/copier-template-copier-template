@@ -2,36 +2,36 @@ version: '3'
 
 vars:
   SANDBOX: copier-template-copier-template
-
-env:
+  # Per-project install dir, so other codebases with a similar setup (different
+  # App, permissions or script version) don't overwrite this one. Keep in step
+  # with the `secrets.github.command` path in sbxenv.yaml.
+  TOKEN_HELPER: '{{.HOME}}/.local/share/sbx/{{.SANDBOX}}/github-app-token.sh'
   GITHUB_APP_CLIENT_ID: Iv23li3ifsRqpjJlGvAT
-  GITHUB_APP_KEY: '{{.HOME}}/.config/ai-coder/github-app.pem'
 
 tasks:
+  install-token-helper:
+    desc: Install the GitHub App token script where the sbx daemon can run it (sbxenv.yaml secrets.github)
+    cmds:
+      - install -D -m 0755 scripts/github-app-token.sh '{{.TOKEN_HELPER}}'
+
   create:
+    deps: [install-token-helper]
     cmds:
       - >
         sbx env create
 
   github-auth:
-    desc: Mint a GitHub App installation token and give it to the sandbox (valid 1 hour)
+    desc: Point an existing sandbox's GitHub secret at the token helper, so sbx keeps it refreshed
+    deps: [install-token-helper]
+    # Same source as secrets.github in sbxenv.yaml, which only applies at
+    # `sbx env create`. A plain `-t <token>` here would replace it and stop
+    # the refresh.
     cmds:
-      - |
-        token=$(./scripts/github-app-token.sh) || exit 1
-        sbx secret set github --sandbox {{.SANDBOX}} -t "$token" -f
-
-  github-auth-refresh:
-    desc: Re-mint the GitHub App token every 50 minutes; leave running while the sandbox is up
-    cmds:
-      - |
-        while true; do
-          if {{.TASK_EXE}} sbx:github-auth; then
-            sleep 3000
-          else
-            echo "GitHub token refresh failed; retrying in 60s" >&2
-            sleep 60
-          fi
-        done
+      - >-
+        sbx secret set github --sandbox {{.SANDBOX}} --refresh 45m
+        --command 'GITHUB_APP_CLIENT_ID={{.GITHUB_APP_CLIENT_ID}}
+        GITHUB_APP_KEY="$HOME/.config/ai-coder/github-app.pem"
+        "{{.TOKEN_HELPER}}"'
 
   run:
     cmds:
