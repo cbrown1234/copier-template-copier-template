@@ -2,6 +2,15 @@
 
 <!-- version list -->
 
+## v0.34.2 (2026-12-11)
+
+### Build System
+
+- **deps**: Update dependency docker-ce-cli to v29.10.2
+  ([#219](https://github.com/cbrown1234/copier-template-copier-template/pull/219),
+  [`d590800`](https://github.com/cbrown1234/copier-template-copier-template/commit/d5908009446745d42caebe85a524c1251e33bc32))
+
+
 ## v0.34.1 (2026-12-11)
 
 ### Build System
