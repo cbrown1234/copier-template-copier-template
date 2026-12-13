@@ -2,6 +2,15 @@
 
 <!-- version list -->
 
+## v0.34.3 (2026-12-13)
+
+### Build System
+
+- **deps**: Update dependency astral-sh/uv to v0.13.15
+  ([#220](https://github.com/cbrown1234/copier-template-copier-template/pull/220),
+  [`cec6487`](https://github.com/cbrown1234/copier-template-copier-template/commit/cec64878790ca5cfbcf9b719846765b08737ae00))
+
+
 ## v0.34.2 (2026-12-11)
 
 ### Build System
